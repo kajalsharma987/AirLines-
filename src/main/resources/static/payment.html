@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroLink Airways | Secure Payment</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            background:
+                radial-gradient(circle at top right, rgba(110, 191, 255, 0.18), transparent 30%),
+                linear-gradient(180deg, #edf5ff 0%, #fff7ef 100%);
+            color: #1b314a;
+        }
+
+        .shell {
+            max-width: 1080px;
+            margin: 90px auto 20px;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 1fr 0.9fr;
+            gap: 18px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #d9e4f1;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 18px 36px rgba(10, 33, 58, 0.08);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .field input, .field select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #c8d7ea;
+        }
+
+        .summary-item {
+            padding: 12px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #fff8ef 0%, #eef5ff 100%);
+            border: 1px solid #dce6f3;
+        }
+
+        .summary-item .label {
+            color: #586b82;
+            font-size: 12px;
+        }
+
+        .summary-item .value {
+            margin-top: 5px;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .pay-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 14px 18px;
+            background: #0f67c5;
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .status {
+            min-height: 20px;
+            font-weight: 700;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 900px) {
+            .shell, .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <input type="checkbox" id="toggler">
+    <label for="toggler" class="fas fa-bars"></label>
+    <a href="home.html" class="logo">AeroLink<span>Airways</span></a>
+    <nav class="navbar">
+        <a href="home.html">home</a>
+        <a href="flight.html">flights</a>
+        <a href="dashboard.html">dashboard</a>
+    </nav>
+</header>
+
+<main class="shell">
+    <section class="card">
+        <h1>Review your itinerary and complete payment</h1>
+        <p>Verify passenger details, review fare, and complete checkout to confirm your flight booking.</p>
+        <div class="summary-grid">
+            <div class="summary-item"><div class="label">Airline</div><div id="sumAirline" class="value">-</div></div>
+            <div class="summary-item"><div class="label">Route</div><div id="sumRoute" class="value">-</div></div>
+            <div class="summary-item"><div class="label">Date</div><div id="sumDate" class="value">-</div></div>
+            <div class="summary-item"><div class="label">Time</div><div id="sumTime" class="value">-</div></div>
+            <div class="summary-item"><div class="label">Passenger</div><div id="sumPassenger" class="value">-</div></div>
+            <div class="summary-item"><div class="label">Total Fare</div><div id="sumFare" class="value">-</div></div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Secure checkout</h2>
+        <div class="field">
+            <label for="paymentMethod">Payment Method</label>
+            <select id="paymentMethod">
+                <option value="Credit Card">Credit Card</option>
+                <option value="Debit Card">Debit Card</option>
+                <option value="UPI">UPI</option>
+                <option value="Net Banking">Net Banking</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="cardNumber">Card / UPI</label>
+            <input id="cardNumber" type="text" placeholder="4111 1111 1111 1111 or your UPI ID">
+        </div>
+        <div class="field">
+            <label for="expiryDate">Expiry Date</label>
+            <input id="expiryDate" type="month">
+        </div>
+        <div class="field">
+            <label for="cvv">CVV</label>
+            <input id="cvv" type="password" placeholder="123">
+        </div>
+        <button id="confirmPaymentBtn" class="pay-btn" type="button">Pay and Confirm Flight</button>
+        <p id="paymentStatus" class="status"></p>
+    </section>
+</main>
+
+<script>
+    const pendingBooking = sessionStorage.getItem("pendingBooking");
+    const userToken = sessionStorage.getItem("userToken");
+    const paymentStatus = document.getElementById("paymentStatus");
+    const confirmPaymentBtn = document.getElementById("confirmPaymentBtn");
+
+    function setStatus(message, kind) {
+        paymentStatus.textContent = message;
+        paymentStatus.style.color = kind === "error" ? "#a71d1d" : kind === "success" ? "#1f7a1f" : "#28415d";
+    }
+
+    if (!pendingBooking) {
+        setStatus("No booking found. Please start from flight search.", "error");
+    } else {
+        const booking = JSON.parse(pendingBooking);
+        document.getElementById("sumAirline").textContent = booking.airline;
+        document.getElementById("sumRoute").textContent = booking.source + " - " + booking.destination;
+        document.getElementById("sumDate").textContent = booking.travelDate;
+        document.getElementById("sumTime").textContent = booking.travelTime;
+        document.getElementById("sumPassenger").textContent = booking.passengerName + " (" + booking.seatClass + ")";
+        document.getElementById("sumFare").textContent = "INR " + booking.price;
+    }
+
+    confirmPaymentBtn.addEventListener("click", async () => {
+        if (!userToken) {
+            setStatus("Sign-in is required before payment. Redirecting...", "error");
+            setTimeout(() => {
+                window.location.href = "login.html?next=payment.html&fresh=1";
+            }, 900);
+            return;
+        }
+        if (!pendingBooking) {
+            setStatus("No pending booking found.", "error");
+            return;
+        }
+
+        const booking = JSON.parse(pendingBooking);
+        const paymentMethod = document.getElementById("paymentMethod").value;
+        const cardNumber = document.getElementById("cardNumber").value.trim();
+
+        if (!cardNumber) {
+            setStatus("Payment details required.", "error");
+            return;
+        }
+
+        confirmPaymentBtn.disabled = true;
+        setStatus("Processing " + paymentMethod + " payment...", "default");
+
+        try {
+            const response = await fetch("http://localhost:8080/api/bookings", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + userToken
+                },
+                body: JSON.stringify({
+                    flightId: booking.flightId,
+                    passengerName: booking.passengerName,
+                    passengerEmail: booking.passengerEmail,
+                    passengerPhone: booking.passengerPhone,
+                    seatClass: booking.seatClass
+                })
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                if (response.status === 401) {
+                    sessionStorage.removeItem("userToken");
+                    setStatus("Session expired. Please login again.", "error");
+                    setTimeout(() => {
+                        window.location.href = "login.html?next=payment.html&fresh=1";
+                    }, 900);
+                    return;
+                }
+                setStatus(data.message || "Booking failed.", "error");
+                return;
+            }
+
+            sessionStorage.removeItem("pendingBooking");
+            setStatus("Payment successful. Booking confirmed.", "success");
+            setTimeout(() => {
+                window.location.href = "dashboard.html";
+            }, 1200);
+        } catch (error) {
+            setStatus("The payment service is currently unavailable.", "error");
+        } finally {
+            confirmPaymentBtn.disabled = false;
+        }
+    });
+</script>
+<script src="chatbot.js"></script>
+</body>
+</html>
