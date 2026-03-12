@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroLink Airways | Passenger Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: "Trebuchet MS", Arial, sans-serif;
+            background: linear-gradient(160deg, #eef5ff 0%, #fffaf0 100%);
+            color: #1b2f46;
+        }
+
+        .shell {
+            max-width: 1100px;
+            margin: 90px auto 20px;
+            padding: 16px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #d7e3f0;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 14px 30px rgba(9, 32, 59, 0.08);
+            margin-bottom: 16px;
+        }
+
+        .topbar, .stats {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 14px;
+        }
+
+        .stats {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .stat {
+            background: linear-gradient(135deg, #fff7ea 0%, #eef5ff 100%);
+            border-radius: 12px;
+            padding: 14px;
+            border: 1px solid #dce6f3;
+        }
+
+        .value {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .label {
+            color: #52657c;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #d9e3f0;
+            padding: 10px;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #edf4ff;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        button, .link-btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            background: #0f67c5;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        button.secondary {
+            background: #43566e;
+        }
+
+        .notification-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 10px;
+        }
+
+        .notification-list li {
+            border: 1px solid #d9e3f0;
+            border-radius: 12px;
+            padding: 12px;
+            background: linear-gradient(135deg, #fff8ef 0%, #eef5ff 100%);
+        }
+
+        @media (max-width: 900px) {
+            .topbar, .stats {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <input type="checkbox" id="toggler">
+    <label for="toggler" class="fas fa-bars"></label>
+    <a href="home.html" class="logo">AeroLink<span>Airways</span></a>
+    <nav class="navbar">
+        <a href="home.html">home</a>
+        <a href="flight.html">book flights</a>
+        <a href="about.html">about</a>
+    </nav>
+</header>
+
+<main class="shell">
+    <section class="topbar">
+        <div class="card">
+            <h1 id="welcomeName">Passenger Dashboard</h1>
+            <p id="welcomeEmail">Loading profile...</p>
+        </div>
+        <div class="card">
+            <div class="actions">
+                <a class="link-btn" href="flight.html">Book Another Flight</a>
+                <button id="refreshBtn" class="secondary" type="button">Refresh</button>
+                <button id="logoutBtn" type="button">Sign Out</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="label">Confirmed Trips</div>
+            <div class="value" id="bookingCount">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">Upcoming Departures</div>
+            <div class="value" id="upcomingCount">0</div>
+        </div>
+        <div class="stat">
+            <div class="label">Latest Booking</div>
+            <div class="value" id="lastBooking">-</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2>Route Availability Alerts</h2>
+        <ul id="requestNotifications" class="notification-list">
+            <li>No request notifications yet.</li>
+        </ul>
+    </section>
+
+    <section class="card">
+        <h2>My Itineraries</h2>
+        <p id="status"></p>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Airline</th>
+                <th>Route</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Seat</th>
+                <th>Class</th>
+                <th>Fare</th>
+            </tr>
+            </thead>
+            <tbody id="bookingBody"></tbody>
+        </table>
+    </section>
+</main>
+
+<script>
+    const API_BASE = "http://localhost:8080/api/users";
+    const TOKEN_KEY = "userToken";
+    const token = sessionStorage.getItem(TOKEN_KEY);
+    const statusEl = document.getElementById("status");
+    const bookingBody = document.getElementById("bookingBody");
+
+    if (!token) {
+        window.location.href = "login.html?next=dashboard.html";
+    }
+
+    function authHeaders() {
+        return { "Authorization": "Bearer " + token };
+    }
+
+    function setStatus(message, kind) {
+        statusEl.textContent = message;
+        statusEl.style.color = kind === "error" ? "#a71d1d" : kind === "success" ? "#1f7a1f" : "#29415b";
+    }
+
+    function formatDate(value) {
+        if (!value) return "-";
+        const d = new Date(value);
+        if (Number.isNaN(d.getTime())) return value;
+        return d.toLocaleDateString("en-IN");
+    }
+
+    async function loadProfile() {
+        const response = await fetch(API_BASE + "/me", { headers: authHeaders() });
+        if (!response.ok) {
+            throw new Error("Unauthorized");
+        }
+        const data = await response.json();
+        document.getElementById("welcomeName").textContent = "Welcome, " + data.name;
+        document.getElementById("welcomeEmail").textContent = data.email;
+    }
+
+    async function loadBookings() {
+        const response = await fetch(API_BASE + "/my-bookings", { headers: authHeaders() });
+        if (!response.ok) {
+            throw new Error("Booking fetch failed");
+        }
+        const rows = await response.json();
+        bookingBody.innerHTML = "";
+
+        const now = new Date();
+        let upcoming = 0;
+        rows.forEach((row) => {
+            const travelDate = new Date(row.travelDate);
+            if (!Number.isNaN(travelDate.getTime()) && travelDate >= now) {
+                upcoming++;
+            }
+            const tr = document.createElement("tr");
+            tr.innerHTML =
+                "<td>" + row.id + "</td>" +
+                "<td>" + row.airline + "</td>" +
+                "<td>" + row.source + " - " + row.destination + "</td>" +
+                "<td>" + formatDate(row.travelDate) + "</td>" +
+                "<td>" + String(row.travelTime).slice(0, 5) + "</td>" +
+                "<td>" + row.seatNo + "</td>" +
+                "<td>" + row.seatClass + "</td>" +
+                "<td>INR " + row.price + "</td>";
+            bookingBody.appendChild(tr);
+        });
+
+        document.getElementById("bookingCount").textContent = rows.length;
+        document.getElementById("upcomingCount").textContent = upcoming;
+        document.getElementById("lastBooking").textContent = rows.length ? "#" + rows[0].id : "-";
+        setStatus(rows.length ? "Bookings loaded successfully." : "No bookings found yet.", rows.length ? "success" : "default");
+    }
+
+    async function loadRequestNotifications() {
+        const response = await fetch(API_BASE + "/my-flight-requests", { headers: authHeaders() });
+        if (!response.ok) {
+            throw new Error("Request notifications fetch failed");
+        }
+        const rows = await response.json();
+        const list = document.getElementById("requestNotifications");
+        list.innerHTML = "";
+        const approved = rows.filter((row) => row.status === "Approved");
+        if (!approved.length) {
+            list.innerHTML = "<li>No approved request notifications yet.</li>";
+            return;
+        }
+
+        approved.slice(0, 6).forEach((row) => {
+            const li = document.createElement("li");
+            const query = new URLSearchParams({
+                from: row.source,
+                to: row.destination,
+                date: row.travelDate
+            });
+            li.innerHTML =
+                "<strong>Your requested flight is now available.</strong><br>" +
+                row.source + " to " + row.destination + " on " + formatDate(row.travelDate) +
+                "<br><a class='link-btn' href='flight.html?" + query.toString() + "' style='margin-top:10px;'>Book This Route</a>";
+            list.appendChild(li);
+        });
+    }
+
+    async function loadDashboard() {
+        try {
+            await loadProfile();
+            await loadBookings();
+            await loadRequestNotifications();
+        } catch (error) {
+            sessionStorage.removeItem(TOKEN_KEY);
+            window.location.href = "login.html?next=dashboard.html";
+        }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadDashboard);
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+        sessionStorage.removeItem(TOKEN_KEY);
+        window.location.href = "login.html";
+    });
+
+    loadDashboard();
+</script>
+<script src="chatbot.js"></script>
+</body>
+</html>

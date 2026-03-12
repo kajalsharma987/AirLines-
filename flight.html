@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroLink Airways | Flight Search</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: "Trebuchet MS", Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(255, 210, 160, 0.28), transparent 28%),
+                linear-gradient(180deg, #edf5ff 0%, #f8fbff 50%, #fffdf9 100%);
+            color: #18304b;
+        }
+
+        .shell {
+            max-width: 1220px;
+            margin: 90px auto 20px;
+            padding: 16px;
+        }
+
+        .search-hero,
+        .results-card,
+        .booking-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #d9e4f2;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 18px 36px rgba(10, 32, 57, 0.08);
+            margin-bottom: 18px;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .field label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .field input, .field select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #c9d7ea;
+            background: #fbfdff;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-top: 14px;
+        }
+
+        .chip {
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: #eff5ff;
+            color: #284260;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .search-btn, .continue-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 12px 18px;
+            cursor: pointer;
+            background: #0f67c5;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 18px;
+        }
+
+        .flight-card {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr auto;
+            gap: 12px;
+            align-items: center;
+            padding: 16px;
+            border: 1px solid #d9e4f2;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #ffffff 0%, #f5f9ff 100%);
+            margin-bottom: 12px;
+        }
+
+        .flight-card h3, .flight-card p {
+            margin: 0;
+        }
+
+        .route {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .subtle {
+            color: #5d6f85;
+            font-size: 14px;
+        }
+
+        .fare {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f67c5;
+        }
+
+        .status {
+            min-height: 20px;
+            font-weight: 700;
+        }
+
+        .booking-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .booking-grid .full {
+            grid-column: 1 / -1;
+        }
+
+        .request-box {
+            margin-top: 14px;
+            padding: 14px;
+            border: 1px dashed #c9d8ea;
+            border-radius: 14px;
+            background: #fbfdff;
+        }
+
+        .readonly {
+            background: #eef4fd;
+        }
+
+        @media (max-width: 980px) {
+            .search-grid,
+            .layout,
+            .booking-grid,
+            .flight-card {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <input type="checkbox" id="toggler">
+    <label for="toggler" class="fas fa-bars"></label>
+    <a href="home.html" class="logo">AeroLink<span>Airways</span></a>
+    <nav class="navbar">
+        <a href="home.html">home</a>
+        <a href="login.html">login</a>
+        <a href="dashboard.html">dashboard</a>
+        <a href="admin.html">admin</a>
+    </nav>
+</header>
+
+<main class="shell">
+    <section class="search-hero">
+        <h1>Search available flights across your preferred route</h1>
+        <p class="subtle">Review live inventory, transparent fares, route availability, and continue into a secure confirmation flow.</p>
+        <div class="search-grid">
+            <div class="field">
+                <label for="from">From</label>
+                <input type="text" id="from" placeholder="Delhi">
+            </div>
+            <div class="field">
+                <label for="to">To</label>
+                <input type="text" id="to" placeholder="Mumbai">
+            </div>
+            <div class="field">
+                <label for="departureDate">Departure Date</label>
+                <input type="date" id="departureDate">
+            </div>
+            <div class="field">
+                <label for="travellers">Travellers</label>
+                <select id="travellers">
+                    <option value="1">1 Traveller</option>
+                    <option value="2">2 Travellers</option>
+                    <option value="3">3 Travellers</option>
+                    <option value="4">4 Travellers</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="cabinClass">Cabin</label>
+                <select id="cabinClass">
+                    <option value="Economy">Economy</option>
+                    <option value="Premium Economy">Premium Economy</option>
+                    <option value="Business">Business</option>
+                </select>
+            </div>
+        </div>
+        <div class="toolbar">
+            <span class="chip">Zero Convenience Fee Offers</span>
+            <span class="chip">24x7 Assistance</span>
+            <span class="chip">Best Fare Calendar</span>
+            <button id="searchBtn" class="search-btn" type="button">Search Flights</button>
+        </div>
+        <p id="searchStatus" class="status"></p>
+    </section>
+
+    <section class="layout">
+        <div class="results-card">
+            <h2>Available departures</h2>
+            <div id="flightGrid"></div>
+            <div id="requestBox" class="request-box" style="display:none;">
+                <h3>No flight available on this route?</h3>
+                <p class="subtle">Send a request to the operations team. They can create service for this route and notify you when inventory opens.</p>
+                <div class="booking-grid" style="margin-top:10px;">
+                    <div class="field">
+                        <label for="requestName">Your Name</label>
+                        <input id="requestName" type="text" placeholder="Enter your name">
+                    </div>
+                    <div class="field">
+                        <label for="requestEmail">Your Email</label>
+                        <input id="requestEmail" type="email" placeholder="Enter your email">
+                    </div>
+                </div>
+                <button id="requestFlightBtn" class="search-btn" type="button">Send Flight Request</button>
+                <p id="requestStatus" class="status"></p>
+            </div>
+        </div>
+
+        <aside class="booking-card">
+            <h2>Selected itinerary</h2>
+            <div class="booking-grid">
+                <div class="field">
+                    <label>Airline</label>
+                    <input id="airline" class="readonly" readonly>
+                </div>
+                <div class="field">
+                    <label>Fare</label>
+                    <input id="fare" class="readonly" readonly>
+                </div>
+                <div class="field">
+                    <label>From</label>
+                    <input id="sourceCity" class="readonly" readonly>
+                </div>
+                <div class="field">
+                    <label>To</label>
+                    <input id="destinationCity" class="readonly" readonly>
+                </div>
+                <div class="field">
+                    <label>Date</label>
+                    <input id="flightDate" class="readonly" readonly>
+                </div>
+                <div class="field">
+                    <label>Time</label>
+                    <input id="flightTime" class="readonly" readonly>
+                </div>
+                <div class="field">
+                    <label>Passenger Name</label>
+                    <input id="passengerName" type="text" placeholder="Passenger full name">
+                </div>
+                <div class="field">
+                    <label>Passenger Email</label>
+                    <input id="passengerEmail" type="email" placeholder="name@example.com">
+                </div>
+                <div class="field full">
+                    <label>Passenger Phone</label>
+                    <input id="passengerPhone" type="text" placeholder="10 to 15 digits">
+                </div>
+            </div>
+            <div class="toolbar">
+                <span class="chip" id="selectedClassChip">Economy</span>
+                <button id="continueBtn" class="continue-btn" type="button">Continue to Payment</button>
+            </div>
+            <p id="bookingStatus" class="status"></p>
+        </aside>
+    </section>
+</main>
+
+<script>
+    const USER_TOKEN = sessionStorage.getItem("userToken");
+    const searchBtn = document.getElementById("searchBtn");
+    const searchStatus = document.getElementById("searchStatus");
+    const bookingStatus = document.getElementById("bookingStatus");
+    const flightGrid = document.getElementById("flightGrid");
+    const requestBox = document.getElementById("requestBox");
+    const requestStatus = document.getElementById("requestStatus");
+    const requestFlightBtn = document.getElementById("requestFlightBtn");
+    const continueBtn = document.getElementById("continueBtn");
+    const selectedClassChip = document.getElementById("selectedClassChip");
+    let selectedFlight = null;
+
+    function setStatus(el, message, kind) {
+        el.textContent = message;
+        el.style.color = kind === "error" ? "#a71d1d" : kind === "success" ? "#1f7a1f" : "#28415d";
+    }
+
+    function applySelection(flight) {
+        selectedFlight = flight;
+        document.getElementById("airline").value = flight.airline;
+        document.getElementById("fare").value = "INR " + flight.price;
+        document.getElementById("sourceCity").value = flight.source;
+        document.getElementById("destinationCity").value = flight.destination;
+        document.getElementById("flightDate").value = flight.travelDate;
+        document.getElementById("flightTime").value = String(flight.travelTime).slice(0, 5);
+        selectedClassChip.textContent = document.getElementById("cabinClass").value;
+        setStatus(
+            bookingStatus,
+            USER_TOKEN ? "Flight selected. Continue to payment to confirm your booking." : "Flight selected. Sign in to complete your booking.",
+            USER_TOKEN ? "success" : "error"
+        );
+    }
+
+    async function searchFlights() {
+        const from = document.getElementById("from").value.trim();
+        const to = document.getElementById("to").value.trim();
+        const departureDate = document.getElementById("departureDate").value;
+
+        if (!from || !to || !departureDate) {
+            setStatus(searchStatus, "Please enter a departure city, arrival city, and travel date.", "error");
+            return;
+        }
+
+        flightGrid.innerHTML = "";
+        requestBox.style.display = "none";
+        setStatus(searchStatus, "Searching available flights...", "default");
+
+        try {
+            const response = await fetch(
+                "http://localhost:8080/api/flights?source=" + encodeURIComponent(from) +
+                "&destination=" + encodeURIComponent(to) +
+                "&date=" + encodeURIComponent(departureDate)
+            );
+            const flights = await response.json();
+
+            if (!response.ok) {
+                setStatus(searchStatus, flights.message || "Unable to load flight results.", "error");
+                return;
+            }
+
+            if (!flights.length) {
+                setStatus(searchStatus, "No flights are currently scheduled for this route and date.", "error");
+                document.getElementById("requestName").value = document.getElementById("passengerName").value.trim();
+                document.getElementById("requestEmail").value = document.getElementById("passengerEmail").value.trim();
+                requestBox.style.display = "block";
+                return;
+            }
+
+            flights.forEach((flight) => {
+                const card = document.createElement("div");
+                card.className = "flight-card";
+                card.innerHTML =
+                    "<div>" +
+                    "<h3>" + flight.airline + "</h3>" +
+                    "<p class='route'>" + flight.source + " to " + flight.destination + "</p>" +
+                    "<p class='subtle'>Departure " + flight.travelDate + " at " + String(flight.travelTime).slice(0, 5) + "</p>" +
+                    "</div>" +
+                    "<div>" +
+                    "<p class='subtle'>Seats left: " + flight.availableSeats + "</p>" +
+                    "<p class='subtle'>Status: " + flight.status + "</p>" +
+                    "</div>" +
+                    "<div>" +
+                    "<div class='fare'>INR " + flight.price + "</div>" +
+                    "</div>";
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "search-btn";
+                button.textContent = "Select Flight";
+                button.addEventListener("click", () => applySelection(flight));
+                card.appendChild(button);
+                flightGrid.appendChild(card);
+            });
+
+            applySelection(flights[0]);
+            setStatus(searchStatus, "Found " + flights.length + " available flight option(s).", "success");
+        } catch (error) {
+            setStatus(searchStatus, "The flight search service is currently unavailable.", "error");
+        }
+    }
+
+    searchBtn.addEventListener("click", searchFlights);
+
+    requestFlightBtn.addEventListener("click", async () => {
+        const from = document.getElementById("from").value.trim();
+        const to = document.getElementById("to").value.trim();
+        const departureDate = document.getElementById("departureDate").value;
+        const requestedByName = document.getElementById("requestName").value.trim();
+        const requestedByEmail = document.getElementById("requestEmail").value.trim();
+
+        if (!from || !to || !departureDate || !requestedByName || !requestedByEmail) {
+            setStatus(requestStatus, "Please complete the route, travel date, name, and email before sending your request.", "error");
+            return;
+        }
+
+        requestFlightBtn.disabled = true;
+        setStatus(requestStatus, "Sending your route request to the operations team...", "default");
+
+        try {
+            const response = await fetch("http://localhost:8080/api/flight-requests", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    source: from,
+                    destination: to,
+                    travelDate: departureDate,
+                    requestedByName,
+                    requestedByEmail
+                })
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                setStatus(requestStatus, data.message || "Request failed.", "error");
+                return;
+            }
+            setStatus(requestStatus, data.message || "Your route request has been sent successfully.", "success");
+        } catch (error) {
+            setStatus(requestStatus, "The route request service is currently unavailable.", "error");
+        } finally {
+            requestFlightBtn.disabled = false;
+        }
+    });
+
+    continueBtn.addEventListener("click", () => {
+        const passengerName = document.getElementById("passengerName").value.trim();
+        const passengerEmail = document.getElementById("passengerEmail").value.trim();
+        const passengerPhone = document.getElementById("passengerPhone").value.trim();
+        const seatClass = document.getElementById("cabinClass").value;
+
+        if (!USER_TOKEN) {
+            setStatus(bookingStatus, "Sign-in required. Redirecting to the login page...", "error");
+            setTimeout(() => {
+                window.location.href = "login.html?next=payment.html";
+            }, 900);
+            return;
+        }
+        if (!selectedFlight) {
+            setStatus(bookingStatus, "Please select a flight first.", "error");
+            return;
+        }
+        if (!passengerName || !passengerEmail || !/^[0-9]{10,15}$/.test(passengerPhone)) {
+            setStatus(bookingStatus, "Please enter valid passenger details before continuing.", "error");
+            return;
+        }
+
+        sessionStorage.setItem("pendingBooking", JSON.stringify({
+            flightId: selectedFlight.id,
+            airline: selectedFlight.airline,
+            source: selectedFlight.source,
+            destination: selectedFlight.destination,
+            travelDate: selectedFlight.travelDate,
+            travelTime: String(selectedFlight.travelTime).slice(0, 5),
+            price: selectedFlight.price,
+            passengerName,
+            passengerEmail,
+            passengerPhone,
+            seatClass,
+            travellers: document.getElementById("travellers").value
+        }));
+
+        window.location.href = "payment.html";
+    });
+
+    document.getElementById("departureDate").value = new Date().toISOString().split("T")[0];
+
+    const params = new URLSearchParams(window.location.search);
+    const fromParam = params.get("from");
+    const toParam = params.get("to");
+    const dateParam = params.get("date");
+    if (fromParam) document.getElementById("from").value = fromParam;
+    if (toParam) document.getElementById("to").value = toParam;
+    if (dateParam) document.getElementById("departureDate").value = dateParam;
+    if (fromParam && toParam) {
+        searchFlights();
+    }
+
+    if (USER_TOKEN) {
+        fetch("http://localhost:8080/api/users/me", {
+            headers: { "Authorization": "Bearer " + USER_TOKEN }
+        })
+            .then((response) => response.ok ? response.json() : null)
+            .then((profile) => {
+                if (!profile) return;
+                document.getElementById("passengerName").value = profile.name || "";
+                document.getElementById("passengerEmail").value = profile.email || "";
+                document.getElementById("requestName").value = profile.name || "";
+                document.getElementById("requestEmail").value = profile.email || "";
+            })
+            .catch(() => {});
+    } else {
+        setStatus(bookingStatus, "Please create an account or sign in before completing a booking.", "error");
+    }
+</script>
+<script src="chatbot.js"></script>
+</body>
+</html>

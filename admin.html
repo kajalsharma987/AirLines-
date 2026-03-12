@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroLink Airways | Operations Console</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            background: linear-gradient(150deg, #eaf4ff 0%, #fff6ea 100%);
+            color: #1c2d41;
+        }
+
+        .shell {
+            max-width: 1200px;
+            margin: 90px auto 20px;
+            padding: 16px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #d7e2f0;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 16px 34px rgba(12, 34, 62, 0.08);
+            margin-bottom: 16px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .stat {
+            border-radius: 12px;
+            padding: 14px;
+            background: linear-gradient(135deg, #fff8ef 0%, #eef5ff 100%);
+            border: 1px solid #d9e4f1;
+        }
+
+        .stat .label {
+            font-size: 12px;
+            color: #53657d;
+        }
+
+        .stat .value {
+            font-size: 24px;
+            font-weight: 800;
+            margin-top: 6px;
+        }
+
+        .tabs, .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .tab-btn, button {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 14px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .tab-btn {
+            background: #e6edf7;
+            color: #1f3855;
+        }
+
+        .tab-btn.active, button.primary {
+            background: #123a67;
+            color: #fff;
+        }
+
+        button.secondary {
+            background: #4a5d75;
+            color: #fff;
+        }
+
+        button.warn {
+            background: #af2d2d;
+            color: #fff;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 12px;
+            border: 1px solid #c9d6e8;
+            border-radius: 10px;
+        }
+
+        .toolbar {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .status {
+            min-height: 20px;
+            margin-top: 10px;
+            font-weight: 700;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #d9e4f1;
+            padding: 10px;
+            font-size: 13px;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            background: #eef5ff;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 980px) {
+            .grid, .stats, .toolbar, .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <input type="checkbox" id="toggler">
+    <label for="toggler" class="fas fa-bars"></label>
+    <a href="home.html" class="logo">AeroLink<span>Airways</span></a>
+    <nav class="navbar">
+        <a href="home.html">home</a>
+        <a href="flight.html">flights</a>
+        <a href="about.html">about</a>
+    </nav>
+</header>
+
+<main class="shell">
+    <section id="loginCard" class="card">
+        <h1>Operations Console Login</h1>
+        <div class="grid">
+            <div>
+                <label for="adminUsername">Username</label>
+                <input id="adminUsername" type="text" value="admin">
+            </div>
+            <div>
+                <label for="adminPassword">Password</label>
+                <input id="adminPassword" type="password" value="admin123">
+            </div>
+        </div>
+        <div class="actions" style="margin-top: 14px;">
+            <button id="adminLoginBtn" class="primary" type="button">Login</button>
+        </div>
+        <div id="loginStatus" class="status"></div>
+    </section>
+
+    <section id="dashboard" class="hidden">
+        <div class="card">
+            <div class="actions" style="justify-content: space-between;">
+                <h1 style="margin: 0;">Operations Control Center</h1>
+                <div class="actions">
+                    <button id="refreshAllBtn" class="secondary" type="button">Refresh</button>
+                    <button id="adminLogoutBtn" class="warn" type="button">Logout</button>
+                </div>
+            </div>
+            <div class="stats" style="margin-top: 16px;">
+                <div class="stat"><div class="label">Flights</div><div id="statFlights" class="value">0</div></div>
+                <div class="stat"><div class="label">Bookings</div><div id="statBookings" class="value">0</div></div>
+                <div class="stat"><div class="label">Users</div><div id="statUsers" class="value">0</div></div>
+                <div class="stat"><div class="label">Messages</div><div id="statMessages" class="value">0</div></div>
+                <div class="stat"><div class="label">Active Flights</div><div id="statActiveFlights" class="value">0</div></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab-btn active" data-module="messages" type="button">Customer Inbox</button>
+                <button class="tab-btn" data-module="bookings" type="button">Bookings</button>
+                <button class="tab-btn" data-module="flights" type="button">Flights</button>
+                <button class="tab-btn" data-module="requests" type="button">Route Requests</button>
+                <button class="tab-btn" data-module="users" type="button">Travellers</button>
+            </div>
+
+            <div id="flightCreateBlock" class="hidden" style="margin-top: 16px;">
+                <h2>Create New Flight Inventory</h2>
+                <div class="form-grid">
+                    <input id="flightAirline" type="text" placeholder="Airline">
+                    <input id="flightSource" type="text" placeholder="Source">
+                    <input id="flightDestination" type="text" placeholder="Destination">
+                    <input id="flightDate" type="date">
+                    <input id="flightTime" type="time">
+                    <input id="flightPrice" type="number" placeholder="Price">
+                    <input id="flightSeats" type="number" placeholder="Total seats">
+                    <select id="flightStatus">
+                        <option value="Scheduled">Scheduled</option>
+                        <option value="Delayed">Delayed</option>
+                        <option value="Cancelled">Cancelled</option>
+                    </select>
+                </div>
+                <div class="actions" style="margin-top: 12px;">
+                    <button id="createFlightBtn" class="primary" type="button">Create Flight</button>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <input id="searchInput" type="text" placeholder="Search current module">
+                <button id="clearSearchBtn" class="secondary" type="button">Clear</button>
+                <button id="exportBtn" class="secondary" type="button">Export CSV</button>
+            </div>
+
+            <div id="tableStatus" class="status"></div>
+            <table>
+                <thead>
+                    <tr id="tableHead"></tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+    const API_BASE = "http://localhost:8080/api/admin";
+    const loginCard = document.getElementById("loginCard");
+    const dashboard = document.getElementById("dashboard");
+    const loginStatus = document.getElementById("loginStatus");
+    const tableStatus = document.getElementById("tableStatus");
+    const tableHead = document.getElementById("tableHead");
+    const tableBody = document.getElementById("tableBody");
+    const searchInput = document.getElementById("searchInput");
+    const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
+    const flightCreateBlock = document.getElementById("flightCreateBlock");
+
+    const columns = {
+        messages: ["id", "name", "email", "phone", "message", "createdAt"],
+        bookings: ["id", "passengerName", "passengerEmail", "airline", "source", "destination", "travelDate", "travelTime", "seatNo", "seatClass", "price", "bookingDate"],
+        flights: ["id", "airline", "source", "destination", "travelDate", "travelTime", "price", "availableSeats", "status"],
+        requests: ["id", "source", "destination", "travelDate", "requestedByName", "requestedByEmail", "status", "createdAt", "action"],
+        users: ["id", "name", "email"]
+    };
+
+    let adminToken = "";
+    let activeModule = "messages";
+    let rows = [];
+    let selectedRequestId = null;
+
+    function setStatus(el, message, kind) {
+        el.textContent = message;
+        el.style.color = kind === "error" ? "#a71d1d" : kind === "success" ? "#1f7a1f" : "#28415d";
+    }
+
+    function authHeaders() {
+        return {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + adminToken
+        };
+    }
+
+    function endpointForModule() {
+        return activeModule === "messages" ? "/messages" : activeModule === "bookings" ? "/bookings" : activeModule === "flights" ? "/flights" : activeModule === "requests" ? "/flight-requests" : "/users";
+    }
+
+    function buildHead() {
+        tableHead.innerHTML = "";
+        columns[activeModule].forEach((column) => {
+            const th = document.createElement("th");
+            th.textContent = column;
+            tableHead.appendChild(th);
+        });
+    }
+
+    function fillFlightFormFromRequest(row) {
+        selectedRequestId = row.id;
+        document.getElementById("flightSource").value = row.source || "";
+        document.getElementById("flightDestination").value = row.destination || "";
+        document.getElementById("flightDate").value = row.travelDate || "";
+        if (!document.getElementById("flightAirline").value) {
+            document.getElementById("flightAirline").value = "AeroLink Connect";
+        }
+        if (!document.getElementById("flightTime").value) {
+            document.getElementById("flightTime").value = "09:00";
+        }
+        if (!document.getElementById("flightPrice").value) {
+            document.getElementById("flightPrice").value = "5200";
+        }
+        if (!document.getElementById("flightSeats").value) {
+            document.getElementById("flightSeats").value = "180";
+        }
+        document.getElementById("flightStatus").value = "Scheduled";
+        flightCreateBlock.classList.remove("hidden");
+        setStatus(tableStatus, "Flight form auto-filled from request #" + row.id + ". Create flight karte hi request approve ho jayegi.", "success");
+        window.scrollTo({ top: flightCreateBlock.offsetTop - 100, behavior: "smooth" });
+    }
+
+    function renderTable(data) {
+        tableBody.innerHTML = "";
+        data.forEach((row) => {
+            const tr = document.createElement("tr");
+            columns[activeModule].forEach((column) => {
+                const td = document.createElement("td");
+                if (activeModule === "requests" && column === "action") {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "primary";
+                    btn.textContent = "Use Request";
+                    btn.addEventListener("click", () => fillFlightFormFromRequest(row));
+                    td.appendChild(btn);
+                } else {
+                    td.textContent = row[column] == null ? "" : String(row[column]);
+                }
+                tr.appendChild(td);
+            });
+            tableBody.appendChild(tr);
+        });
+    }
+
+    function applyFilter() {
+        const keyword = searchInput.value.trim().toLowerCase();
+        if (!keyword) {
+            renderTable(rows);
+            setStatus(tableStatus, rows.length ? "All records loaded." : "No records found.", rows.length ? "success" : "default");
+            return;
+        }
+        const filtered = rows.filter((row) => JSON.stringify(row).toLowerCase().includes(keyword));
+        renderTable(filtered);
+        setStatus(tableStatus, "Filtered " + filtered.length + " record(s).", "default");
+    }
+
+    async function loadStats() {
+        const response = await fetch(API_BASE + "/stats", { headers: { "Authorization": "Bearer " + adminToken } });
+        if (!response.ok) {
+            throw new Error("Stats fetch failed");
+        }
+        const data = await response.json();
+        document.getElementById("statFlights").textContent = data.totalFlights;
+        document.getElementById("statBookings").textContent = data.totalBookings;
+        document.getElementById("statUsers").textContent = data.totalUsers;
+        document.getElementById("statMessages").textContent = data.totalMessages;
+        document.getElementById("statActiveFlights").textContent = data.activeFlights;
+    }
+
+    async function loadModule() {
+        buildHead();
+        flightCreateBlock.classList.toggle("hidden", activeModule !== "flights" && activeModule !== "requests");
+        const response = await fetch(API_BASE + endpointForModule(), { headers: { "Authorization": "Bearer " + adminToken } });
+        const data = await response.json();
+        if (!response.ok) {
+            throw new Error(data.message || "Fetch failed");
+        }
+        rows = Array.isArray(data) ? data : [];
+        applyFilter();
+    }
+
+    async function refreshAll() {
+        try {
+            await loadStats();
+            await loadModule();
+        } catch (error) {
+            setStatus(tableStatus, error.message || "Load failed.", "error");
+        }
+    }
+
+    document.getElementById("adminLoginBtn").addEventListener("click", async () => {
+        const payload = {
+            username: document.getElementById("adminUsername").value.trim(),
+            password: document.getElementById("adminPassword").value.trim()
+        };
+        setStatus(loginStatus, "Logging in...", "default");
+        try {
+            const response = await fetch(API_BASE + "/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                setStatus(loginStatus, data.message || "Login failed.", "error");
+                return;
+            }
+            adminToken = data.token;
+            loginCard.classList.add("hidden");
+            dashboard.classList.remove("hidden");
+            await refreshAll();
+        } catch (error) {
+            setStatus(loginStatus, "The operations service is currently unavailable.", "error");
+        }
+    });
+
+    document.getElementById("adminLogoutBtn").addEventListener("click", () => {
+        adminToken = "";
+        rows = [];
+        dashboard.classList.add("hidden");
+        loginCard.classList.remove("hidden");
+        setStatus(loginStatus, "Logged out.", "default");
+    });
+
+    document.getElementById("refreshAllBtn").addEventListener("click", refreshAll);
+    searchInput.addEventListener("input", applyFilter);
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+        searchInput.value = "";
+        applyFilter();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+        if (!rows.length) {
+            setStatus(tableStatus, "No records to export.", "error");
+            return;
+        }
+        const header = columns[activeModule].join(",");
+        const csvRows = rows.map((row) => columns[activeModule].map((column) => "\"" + String(row[column] == null ? "" : row[column]).replace(/"/g, "\"\"") + "\"").join(","));
+        const blob = new Blob([header + "\n" + csvRows.join("\n")], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = activeModule + ".csv";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        setStatus(tableStatus, "CSV exported.", "success");
+    });
+
+    tabButtons.forEach((button) => {
+        button.addEventListener("click", async () => {
+            tabButtons.forEach((item) => item.classList.remove("active"));
+            button.classList.add("active");
+            activeModule = button.dataset.module;
+            await loadModule();
+        });
+    });
+
+    document.getElementById("createFlightBtn").addEventListener("click", async () => {
+        const payload = {
+            airline: document.getElementById("flightAirline").value.trim(),
+            source: document.getElementById("flightSource").value.trim(),
+            destination: document.getElementById("flightDestination").value.trim(),
+            travelDate: document.getElementById("flightDate").value,
+            travelTime: document.getElementById("flightTime").value,
+            price: Number(document.getElementById("flightPrice").value),
+            totalSeats: Number(document.getElementById("flightSeats").value),
+            status: document.getElementById("flightStatus").value,
+            requestId: selectedRequestId
+        };
+
+        try {
+            const response = await fetch(API_BASE + "/flights", {
+                method: "POST",
+                headers: authHeaders(),
+                body: JSON.stringify(payload)
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                setStatus(tableStatus, data.message || "Flight create failed.", "error");
+                return;
+            }
+            selectedRequestId = null;
+            setStatus(tableStatus, data.message || "Flight created.", "success");
+            activeModule = "flights";
+            tabButtons.forEach((item) => item.classList.toggle("active", item.dataset.module === "flights"));
+            await refreshAll();
+        } catch (error) {
+            setStatus(tableStatus, "The operations service is currently unavailable.", "error");
+        }
+    });
+</script>
+<script src="chatbot.js"></script>
+</body>
+</html>

@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroLink Airways | Premium Flight Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            background:
+                radial-gradient(circle at top right, rgba(255, 210, 160, 0.26), transparent 28%),
+                radial-gradient(circle at left center, rgba(125, 181, 255, 0.18), transparent 26%),
+                #f7fbff;
+        }
+
+        .hero-shell {
+            min-height: 92vh;
+            padding-top: 11rem;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .hero-copy h1 {
+            font-size: 6rem;
+            line-height: 1.02;
+            margin-bottom: 1.5rem;
+            color: #18304a;
+        }
+
+        .hero-copy p {
+            font-size: 1.8rem;
+            line-height: 1.8;
+            color: #516379;
+            max-width: 56rem;
+        }
+
+        .hero-badges {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+
+        .hero-badges span {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #d8e4f2;
+            border-radius: 999px;
+            padding: .9rem 1.4rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #29425e;
+        }
+
+        .search-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #d9e4f1;
+            border-radius: 2rem;
+            padding: 2.2rem;
+            box-shadow: 0 2rem 4rem rgba(8, 34, 60, 0.08);
+        }
+
+        .trip-switch {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.6rem;
+            flex-wrap: wrap;
+        }
+
+        .trip-switch button {
+            border: none;
+            border-radius: 999px;
+            padding: 1rem 1.5rem;
+            font-weight: 700;
+            background: #edf4ff;
+            color: #27425d;
+            cursor: pointer;
+        }
+
+        .trip-switch button.active {
+            background: #123a67;
+            color: #fff;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+        }
+
+        .search-grid .field label {
+            display: block;
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: .6rem;
+        }
+
+        .search-grid .field input,
+        .search-grid .field select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 1.2rem;
+            border-radius: 1.2rem;
+            border: .1rem solid #ccd9ea;
+            background: #fbfdff;
+            text-transform: none;
+        }
+
+        .search-grid .full {
+            grid-column: 1 / -1;
+        }
+
+        .search-submit {
+            width: 100%;
+            margin-top: 1.5rem;
+            border: none;
+            border-radius: 1.3rem;
+            padding: 1.3rem 1.6rem;
+            background: linear-gradient(135deg, #0f67c5 0%, #0d8b87 100%);
+            color: #fff;
+            font-size: 1.6rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .trust-strip,
+        .route-showcase,
+        .experience-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .trust-strip {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .trust-card,
+        .route-card,
+        .feature-card {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid #dae5f3;
+            border-radius: 1.8rem;
+            padding: 2rem;
+            box-shadow: 0 1.4rem 3rem rgba(8, 34, 60, 0.06);
+        }
+
+        .route-showcase {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .route-card h3,
+        .feature-card h3,
+        .trust-card h3 {
+            font-size: 2.2rem;
+            margin-bottom: 1rem;
+        }
+
+        .route-card p,
+        .feature-card p,
+        .trust-card p {
+            font-size: 1.5rem;
+            color: #596b80;
+            line-height: 1.7;
+        }
+
+        .experience-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .contact-shell {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .contact-shell form {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #d9e4f1;
+            border-radius: 2rem;
+            padding: 2.2rem;
+            box-shadow: 0 2rem 4rem rgba(8, 34, 60, 0.08);
+        }
+
+        .contact-status {
+            min-height: 2rem;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .user-console {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .user-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 1px solid #dae5f3;
+            border-radius: 1.8rem;
+            padding: 2rem;
+            box-shadow: 0 1.4rem 3rem rgba(8, 34, 60, 0.06);
+        }
+
+        .user-card h3 {
+            font-size: 2.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .user-card p, .user-card li {
+            font-size: 1.5rem;
+            color: #596b80;
+            line-height: 1.7;
+        }
+
+        .user-card ul {
+            padding-left: 2rem;
+        }
+
+        .alert-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: grid;
+            gap: 1rem;
+        }
+
+        .alert-list li {
+            border: 1px solid #d7e3f1;
+            border-radius: 1.4rem;
+            padding: 1.2rem 1.4rem;
+            background: linear-gradient(135deg, #fff8ef 0%, #eef6ff 100%);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+            .hero-shell,
+            .trust-strip,
+            .route-showcase,
+            .experience-grid,
+            .contact-shell,
+            .user-console {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <input type="checkbox" id="toggler">
+    <label for="toggler" class="fas fa-bars"></label>
+    <a href="home.html" class="logo">AeroLink<span>Airways</span></a>
+    <nav class="navbar">
+        <a href="#home">home</a>
+        <a href="#routes">routes</a>
+        <a href="#experience">experience</a>
+        <a href="#contact">contact</a>
+        <a href="about.html">about</a>
+    </nav>
+    <div class="icons">
+        <a href="register.html" class="fas fa-user-plus">register</a>
+        <a href="login.html?fresh=1" class="fas fa-user">login</a>
+        <a href="dashboard.html" class="fas fa-id-card">dashboard</a>
+        <a href="super-admin.html" class="fas fa-tools">operations</a>
+    </div>
+</header>
+
+<section id="home" class="hero-shell">
+    <div class="hero-copy">
+        <h1>Premium journeys, planned with confidence.</h1>
+        <p id="heroLead">Discover dependable fares, polished booking flows, and a traveller experience designed to feel like a real airline platform from search to confirmation.</p>
+        <div class="hero-badges">
+            <span>Fast traveller booking</span>
+            <span>Personal trip dashboard</span>
+            <span>Operations console</span>
+            <span>Live fare inventory</span>
+        </div>
+    </div>
+
+    <div class="search-card">
+        <div class="trip-switch">
+            <button type="button" class="active">One Way</button>
+            <button type="button">Round Trip</button>
+            <button type="button">Business Travel</button>
+        </div>
+        <div class="search-grid">
+            <div class="field">
+                <label for="heroFrom">From</label>
+                <input id="heroFrom" type="text" placeholder="Delhi">
+            </div>
+            <div class="field">
+                <label for="heroTo">To</label>
+                <input id="heroTo" type="text" placeholder="Mumbai">
+            </div>
+            <div class="field">
+                <label for="heroDate">Departure Date</label>
+                <input id="heroDate" type="date">
+            </div>
+            <div class="field">
+                <label for="heroTravellers">Travellers</label>
+                <select id="heroTravellers">
+                    <option value="1">1 Traveller</option>
+                    <option value="2">2 Travellers</option>
+                    <option value="3">3 Travellers</option>
+                    <option value="4">4 Travellers</option>
+                </select>
+            </div>
+            <div class="field full">
+                <label for="heroClass">Cabin Class</label>
+                <select id="heroClass">
+                    <option value="Economy">Economy</option>
+                    <option value="Premium Economy">Premium Economy</option>
+                    <option value="Business">Business</option>
+                </select>
+            </div>
+        </div>
+        <button id="heroSearchBtn" class="search-submit" type="button">Search Flights</button>
+        <p id="heroSearchStatus" class="contact-status"></p>
+    </div>
+</section>
+
+<section id="userActivity" class="hidden">
+    <h1 class="heading">your <span>activity</span></h1>
+    <div class="user-console">
+        <div class="user-card">
+            <h3 id="welcomeUserName">Welcome aboard</h3>
+            <p id="welcomeUserText">Sign in to unlock your profile, recent itineraries, and route availability alerts.</p>
+            <div class="hero-badges">
+                <span id="homeBookingCount">0 confirmed trips</span>
+                <span id="homeUserEmail">guest</span>
+            </div>
+            <div style="margin-top:1.5rem;">
+                <a class="btn" href="dashboard.html">Open Traveller Hub</a>
+                <button id="homeLogoutBtn" class="btn" type="button">Sign Out</button>
+            </div>
+        </div>
+        <div class="user-card">
+            <h3>Recent itineraries</h3>
+            <ul id="recentBookingList">
+                <li>No itineraries yet.</li>
+            </ul>
+        </div>
+        <div class="user-card">
+            <h3>Route request updates</h3>
+            <ul id="requestNotificationList" class="alert-list">
+                <li>No route updates yet.</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<section class="trust-strip">
+    <div class="trust-card">
+        <h3>Refined booking flow</h3>
+        <p>Search flights, review options, and complete payment with a clean airline-style journey.</p>
+    </div>
+    <div class="trust-card">
+        <h3>Connected trip records</h3>
+        <p>Your itineraries and operations data stay connected through one live backend system.</p>
+    </div>
+    <div class="trust-card">
+        <h3>Trusted checkout</h3>
+        <p>Review route, fare, and passenger details before confirming your reservation securely.</p>
+    </div>
+    <div class="trust-card">
+        <h3>Operational control</h3>
+        <p>Flights, route requests, customer messages, and bookings stay visible to the operations team.</p>
+    </div>
+</section>
+
+<section id="routes">
+    <h1 class="heading">popular <span>routes</span></h1>
+    <div class="route-showcase">
+        <div class="route-card">
+            <h3>Delhi to Mumbai</h3>
+            <p>Popular metro route with dependable timing and strong same-day demand.</p>
+            <a class="btn" href="flight.html?from=Delhi&to=Mumbai&date=2026-02-20">Explore Fares</a>
+        </div>
+        <div class="route-card">
+            <h3>Bengaluru to Kolkata</h3>
+            <p>Reliable east-west connection suited for both business travel and family journeys.</p>
+            <a class="btn" href="flight.html?from=Bengaluru&to=Kolkata">Search Route</a>
+        </div>
+        <div class="route-card">
+            <h3>Lucknow to Goa</h3>
+            <p>High-interest leisure route with flexible timing and competitive booking potential.</p>
+            <a class="btn" href="flight.html?from=Lucknow&to=Goa">Book Now</a>
+        </div>
+    </div>
+</section>
+
+<section id="experience">
+    <h1 class="heading">platform <span>experience</span></h1>
+    <div class="experience-grid">
+        <div class="feature-card">
+            <h3>Traveller portal</h3>
+            <p>Create an account, sign in securely, confirm bookings, and review your travel history from one place.</p>
+            <a class="btn" href="register.html">Create Traveller Account</a>
+        </div>
+        <div class="feature-card">
+            <h3>Operations console</h3>
+            <p>Manage route requests, create new inventory, review customer messages, and monitor platform activity.</p>
+            <a class="btn" href="super-admin.html">Open Operations Console</a>
+        </div>
+    </div>
+</section>
+
+<section id="contact">
+    <h1 class="heading"><span>contact</span> us</h1>
+    <div class="contact-shell">
+        <form id="contactForm" action="javascript:void(0)" method="post" onsubmit="return false;">
+            <input type="text" placeholder="name" class="box" id="name" maxlength="80" required>
+            <input type="email" placeholder="email" class="box" id="email" maxlength="120" required>
+            <input type="text" placeholder="number" class="box" id="phone" pattern="[0-9]{10,15}" required>
+            <textarea id="msg" placeholder="Message" class="box" maxlength="600" required></textarea>
+            <input type="submit" value="send message" class="btn" id="contactSubmit">
+            <p id="charCount">0/600</p>
+            <p id="contactStatus" class="contact-status"></p>
+        </form>
+        <div class="feature-card">
+            <h3>Need assistance with a route or booking?</h3>
+            <p>Send your enquiry directly to the operations inbox for booking help, route assistance, or platform support.</p>
+            <p>Every support message is stored in the backend for proper follow-up and resolution.</p>
+        </div>
+    </div>
+</section>
+
+<section class="footer">
+    <div class="box-container">
+        <div class="box">
+            <h3>quick links</h3>
+            <a href="home.html">home</a>
+            <a href="flight.html">flights</a>
+            <a href="login.html">login</a>
+            <a href="dashboard.html">traveller hub</a>
+        </div>
+        <div class="box">
+            <h3>platform</h3>
+            <a href="super-admin.html">operations console</a>
+            <a href="payment.html">secure checkout</a>
+            <a href="about.html">about us</a>
+        </div>
+        <div class="box">
+            <h3>locations</h3>
+            <a>Delhi</a>
+            <a>Mumbai</a>
+            <a>Bengaluru</a>
+            <a>Kolkata</a>
+        </div>
+        <div class="box">
+            <h3>contact info</h3>
+            <a>+91-9876746885</a>
+            <a>support@aerolinkairways.com</a>
+            <a>India</a>
+        </div>
+    </div>
+    <div class="credit">AeroLink Airways reservation platform</div>
+</section>
+
+<script>
+    const heroSearchBtn = document.getElementById("heroSearchBtn");
+    const heroSearchStatus = document.getElementById("heroSearchStatus");
+    const userToken = sessionStorage.getItem("userToken");
+    const contactForm = document.getElementById("contactForm");
+    const contactStatus = document.getElementById("contactStatus");
+    const contactSubmit = document.getElementById("contactSubmit");
+    const messageInput = document.getElementById("msg");
+    const charCount = document.getElementById("charCount");
+
+    function setStatus(el, message, kind) {
+        el.textContent = message;
+        el.style.color = kind === "error" ? "#a71d1d" : kind === "success" ? "#1f7a1f" : "#2a425d";
+    }
+
+    function updateHeaderForUser(profile) {
+        if (!profile) {
+            return;
+        }
+        document.getElementById("heroLead").textContent = "Welcome back, " + profile.name + ". Your profile is ready for route search, secure booking, and itinerary tracking.";
+        const icons = document.querySelector("header .icons");
+        icons.innerHTML =
+            '<a href="dashboard.html" class="fas fa-id-card">traveller hub</a>' +
+            '<a href="flight.html" class="fas fa-plane">book now</a>' +
+            '<a href="super-admin.html" class="fas fa-tools">operations</a>' +
+            '<a href="login.html?fresh=1" class="fas fa-sign-out-alt">sign out</a>';
+    }
+
+    async function loadHomeUserActivity() {
+        if (!userToken) {
+            return;
+        }
+
+        try {
+            const [profileResponse, bookingsResponse, requestsResponse] = await Promise.all([
+                fetch("http://localhost:8080/api/users/me", {
+                    headers: { "Authorization": "Bearer " + userToken }
+                }),
+                fetch("http://localhost:8080/api/users/my-bookings", {
+                    headers: { "Authorization": "Bearer " + userToken }
+                }),
+                fetch("http://localhost:8080/api/users/my-flight-requests", {
+                    headers: { "Authorization": "Bearer " + userToken }
+                })
+            ]);
+
+            if (!profileResponse.ok || !bookingsResponse.ok) {
+                return;
+            }
+
+            const profile = await profileResponse.json();
+            const bookings = await bookingsResponse.json();
+            const requests = requestsResponse.ok ? await requestsResponse.json() : [];
+            document.getElementById("userActivity").classList.remove("hidden");
+            updateHeaderForUser(profile);
+            document.getElementById("welcomeUserName").textContent = "Welcome, " + (profile.name || "Traveller");
+            document.getElementById("welcomeUserText").textContent = "Your account is active. You can now search routes, confirm flights, and manage upcoming trips.";
+            document.getElementById("homeBookingCount").textContent = bookings.length + " confirmed trips";
+            document.getElementById("homeUserEmail").textContent = profile.email || "";
+
+            const recentBookingList = document.getElementById("recentBookingList");
+            recentBookingList.innerHTML = "";
+            if (!bookings.length) {
+                recentBookingList.innerHTML = "<li>No trips booked yet. Search a route and confirm your first itinerary.</li>";
+            } else {
+                bookings.slice(0, 4).forEach((booking) => {
+                    const li = document.createElement("li");
+                    li.textContent = booking.airline + " | " + booking.source + " to " + booking.destination + " | Seat " + booking.seatNo;
+                    recentBookingList.appendChild(li);
+                });
+            }
+
+            const requestNotificationList = document.getElementById("requestNotificationList");
+            requestNotificationList.innerHTML = "";
+            const approvedRequests = requests.filter((item) => item.status === "Approved");
+            if (!approvedRequests.length) {
+                requestNotificationList.innerHTML = "<li>No approved request notifications yet.</li>";
+            } else {
+                approvedRequests.slice(0, 4).forEach((item) => {
+                    const li = document.createElement("li");
+                    const bookLink = new URL("flight.html", window.location.href);
+                    bookLink.searchParams.set("from", item.source);
+                    bookLink.searchParams.set("to", item.destination);
+                    bookLink.searchParams.set("date", item.travelDate);
+                    li.innerHTML =
+                        "<strong>Now flight is available.</strong><br>" +
+                        item.source + " to " + item.destination + " on " + item.travelDate +
+                        "<br><a class='btn' href='" + bookLink.pathname + bookLink.search + "' style='margin-top:1rem;display:inline-block;'>View Available Flight</a>";
+                    requestNotificationList.appendChild(li);
+                });
+            }
+
+            document.getElementById("homeLogoutBtn").addEventListener("click", () => {
+                sessionStorage.removeItem("userToken");
+                window.location.href = "login.html";
+            });
+        } catch (error) {
+        }
+    }
+
+    heroSearchBtn.addEventListener("click", () => {
+        const from = document.getElementById("heroFrom").value.trim();
+        const to = document.getElementById("heroTo").value.trim();
+        const date = document.getElementById("heroDate").value;
+        const travellers = document.getElementById("heroTravellers").value;
+        const cabinClass = document.getElementById("heroClass").value;
+
+        if (!from || !to || !date) {
+            setStatus(heroSearchStatus, "Please fill source, destination and date.", "error");
+            return;
+        }
+
+        const query = new URLSearchParams({ from, to, date, travellers, cabinClass });
+        window.location.href = "flight.html?" + query.toString();
+    });
+
+    function updateCharCount() {
+        charCount.textContent = messageInput.value.length + "/600";
+    }
+
+    messageInput.addEventListener("input", updateCharCount);
+    updateCharCount();
+    document.getElementById("heroDate").value = new Date().toISOString().split("T")[0];
+
+    contactForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
+
+        const payload = {
+            name: document.getElementById("name").value.trim(),
+            email: document.getElementById("email").value.trim(),
+            phone: document.getElementById("phone").value.trim(),
+            message: document.getElementById("msg").value.trim()
+        };
+
+        if (!/^[0-9]{10,15}$/.test(payload.phone)) {
+            setStatus(contactStatus, "Phone number should be 10 to 15 digits.", "error");
+            return;
+        }
+
+        contactSubmit.disabled = true;
+        contactSubmit.value = "sending...";
+        setStatus(contactStatus, "Submitting your message...", "default");
+
+        try {
+            const response = await fetch("http://localhost:8080/api/contact", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            let data = {};
+            try {
+                data = await response.json();
+            } catch (jsonError) {
+                data = {};
+            }
+
+            if (!response.ok) {
+                setStatus(contactStatus, data.message || "Unable to send message.", "error");
+                return;
+            }
+
+            setStatus(contactStatus, data.message || "Message sent successfully.", "success");
+            contactForm.reset();
+            updateCharCount();
+        } catch (error) {
+            setStatus(contactStatus, "Backend is not reachable.", "error");
+        } finally {
+            contactSubmit.disabled = false;
+            contactSubmit.value = "send message";
+        }
+    });
+
+    loadHomeUserActivity();
+</script>
+<script src="chatbot.js"></script>
+</body>
+</html>
